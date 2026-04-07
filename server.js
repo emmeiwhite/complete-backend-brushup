@@ -20,16 +20,16 @@ app.get('/notes', (req, res) => {
 
 // 3. delete note, method of the api will be DELETE
 
-app.delete('/notes/:id', (req, res) => {
-  const id = parseInt(req.params.id)
+app.delete('/notes/:index', (req, res) => {
+  const index = parseInt(req.params.index)
 
   // Edge cases
-  if (id < 0 || id >= notes.length) {
+  if (index < 0 || index >= notes.length) {
     res.status(404).json({ message: 'Note not found' })
   }
 
   // remove note
-  const deletedNote = notes.splice(id, 1)
+  const deletedNote = notes.splice(index, 1)
 
   res.status(200).json({
     message: 'Note deleted successfully',
@@ -37,6 +37,37 @@ app.delete('/notes/:id', (req, res) => {
   })
 })
 
+// update note: A note is already present on the server and FE wants to update it
+
+app.patch('/notes/:index', (req, res) => {
+  const index = parseInt(req.params.index)
+
+  // 1. Check valid index
+  if (index < 0 || index.length >= notes.length) {
+    return res.status(404).json({
+      message: 'Note not found'
+    })
+  }
+
+  const note = notes[index]
+  const updates = req.body
+
+  // 2. Check empty body
+  if (!updates || Object.keys(updates).lnegth === 0) {
+    return res.status(400).json({ message: 'No data provided  to update' })
+  }
+
+  // 3. Allow only specific fields
+  const allowedFields = ['title', 'description'] // this is from the design (entities)
+
+  for (let key in updates) {
+    if (!allowedFields.includes(key)) {
+      return res.status(400).json({ message: `Invalid field: ${key}` })
+    }
+  }
+})
+
+//
 const PORT = 3000
 app.listen(PORT, (req, res) => {
   console.log(`Server is listening on port ${PORT}`)
