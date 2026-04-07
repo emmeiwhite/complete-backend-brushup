@@ -43,7 +43,7 @@ app.patch('/notes/:index', (req, res) => {
   const index = parseInt(req.params.index)
 
   // 1. Check valid index
-  if (index < 0 || index.length >= notes.length) {
+  if (index < 0 || notes.length >= notes.length) {
     return res.status(404).json({
       message: 'Note not found'
     })
@@ -53,7 +53,7 @@ app.patch('/notes/:index', (req, res) => {
   const updates = req.body
 
   // 2. Check empty body
-  if (!updates || Object.keys(updates).lnegth === 0) {
+  if (!updates || Object.keys(updates).length === 0) {
     return res.status(400).json({ message: 'No data provided  to update' })
   }
 
@@ -65,6 +65,15 @@ app.patch('/notes/:index', (req, res) => {
       return res.status(400).json({ message: `Invalid field: ${key}` })
     }
   }
+
+  // 4. apply updates
+  const updatedNote = { ...note, ...updates }
+  notes[index] = updatedNote
+
+  return res.status(200).json({
+    message: 'Note updated successfully',
+    note: updatedNote
+  })
 })
 
 //
