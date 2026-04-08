@@ -11,7 +11,7 @@ const noteSchema = new mongoose.Schema(
     description: {
       type: String,
       trim: true,
-      default: ''
+      required: [true, 'Description is required']
     }
   },
   {
