@@ -50,13 +50,13 @@ app.delete('/notes/:id', async (req, res) => {
       })
     }
 
-    return res.status(200).json({
+    res.status(200).json({
       message: 'Note deleted successfully',
       note: deletedNote
     })
   } catch (error) {
     // Handles invalid MongoDB ID (wrong format) → 400
-    return res.status(400).json({
+    res.status(400).json({
       message: 'Invalid ID',
       error: error.message
     })
@@ -65,9 +65,9 @@ app.delete('/notes/:id', async (req, res) => {
 
 // update note: A note is already present on the server and FE wants to update it
 
-app.patch('/notes/:index', (req, res) => {
+app.patch('/notes/:id', async (req, res) => {
   try {
-    const id = req?.params.id
+    const id = req.params.id
     const updates = req.body
 
     // 1. check empty body
@@ -78,6 +78,7 @@ app.patch('/notes/:index', (req, res) => {
     //2. allow only specific fields
     const allowedFields = ['title', 'description']
 
+    /*
     for (let key of Object.keys(updates)) {
       const isValid = allowedFields.includes(key)
       if (!isValid) {
@@ -85,8 +86,40 @@ app.patch('/notes/:index', (req, res) => {
           message: 'Invalid fields in update'
         })
       }
+    }*/
+    const isValid = Object.keys(updates).every(key => allowedFields.includes(key))
+    if (!isValid) {
+      return res.status(400).json({
+        message: 'Invalid fields in update'
+      })
     }
-  } catch (error) {}
+
+    // 3. Update in DB
+    const updatedNote = await Note.findOneAndUpdate(
+      {
+        _id: id
+      },
+      updates,
+      { new: true, runValidators: true }
+    )
+
+    // 4. Not found
+    if (!updatedNote) {
+      return res.status(404).json({
+        message: 'Note not found'
+      })
+    }
+
+    res.status(200).json({
+      message: 'Note updated successfully',
+      note: updatedNote
+    })
+  } catch (error) {
+    res.status(400).json({
+      message: 'Invalid ID',
+      error: error.message
+    })
+  }
 })
 
 const PORT = 3000 || process.env.PORT
