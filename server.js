@@ -27,8 +27,8 @@ app.post('/notes', async (req, res) => {
 
 // 2. Get all notes. For this we use in REST API, GET method and same route
 app.get('/notes', async (req, res) => {
-  // const notes = await Note.find() // Guaranteed that it returns an array
-  const notes = await Note.findOne({ title: 'test_title ' }) // Guaranteed that it returns an object or null
+  const notes = await Note.find() // Guaranteed that it returns an array
+  // const notes = await Note.findOne({ title: 'test_title ' }) // Guaranteed that it returns an object or null
 
   res.status(200).json({
     message: 'notes fetched successfully',
@@ -38,21 +38,29 @@ app.get('/notes', async (req, res) => {
 
 // 3. delete note, method of the api will be DELETE
 
-app.delete('/notes/:index', (req, res) => {
-  const index = parseInt(req.params.index)
+app.delete('/notes/:id', async (req, res) => {
+  const { id } = req.params
+  try {
+    const deletedNote = await Note.findOneAndDelete({ _id: id })
 
-  // Edge cases
-  if (index < 0 || index >= notes.length) {
-    res.status(404).json({ message: 'Note not found' })
+    // if note not found: Means ID was valid format but no data found → 404
+    if (!deletedNote) {
+      res.status(404).json({
+        message: 'Note not found'
+      })
+    }
+
+    res.status(200).json({
+      message: 'Note deleted successfully',
+      note: deletedNote
+    })
+  } catch (error) {
+    // Handles invalid MongoDB ID (wrong format) → 400
+    res.status(400).json({
+      message: 'Invalid ID',
+      error: error.message
+    })
   }
-
-  // remove note
-  const deletedNote = notes.splice(index, 1)
-
-  res.status(200).json({
-    message: 'Note deleted successfully',
-    deletedNote: deletedNote[0]
-  })
 })
 
 // update note: A note is already present on the server and FE wants to update it

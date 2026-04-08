@@ -59,3 +59,16 @@ NOT:
 | POST | Create |
 | PATCH | Update (partial) |
 | DELETE | Remove |
+
+### 🧠 Mental model (Delete example)
+
+- `DELETE = “locate resource → remove → confirm result”`
+
+```
+Note.findOneAndDelete({
+  _id: id,
+  userId: currentUser.id
+})
+```
+
+Prevents deleting others’ data
