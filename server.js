@@ -1,10 +1,15 @@
 import express from 'express'
 import app from './src/app.js'
+import connectDB from './src/db/db.js'
 
 import dotenv from 'dotenv'
 dotenv.config()
 
 app.use(express.json())
+
+//connect DB
+connectDB()
+
 const notes = []
 
 // 1. Data from the FE needs to be stored, which is called creating resource
