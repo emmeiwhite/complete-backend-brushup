@@ -1,6 +1,9 @@
 import express from 'express'
 import app from './src/app.js'
 
+import dotenv from 'dotenv'
+dotenv.config()
+
 app.use(express.json())
 const notes = []
 
@@ -76,8 +79,7 @@ app.patch('/notes/:index', (req, res) => {
   })
 })
 
-//
-const PORT = 3000
+const PORT = 3000 || process.env.PORT
 app.listen(PORT, (req, res) => {
   console.log(`Server is listening on port ${PORT}`)
 })
