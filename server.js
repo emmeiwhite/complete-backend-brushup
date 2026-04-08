@@ -66,40 +66,15 @@ app.delete('/notes/:id', async (req, res) => {
 // update note: A note is already present on the server and FE wants to update it
 
 app.patch('/notes/:index', (req, res) => {
-  const index = parseInt(req.params.index)
+  try {
+    const id = req?.params.id
+    const updates = req.body
 
-  // 1. Check valid index
-  if (index < 0 || notes.length >= notes.length) {
-    return res.status(404).json({
-      message: 'Note not found'
-    })
-  }
-
-  const note = notes[index]
-  const updates = req.body
-
-  // 2. Check empty body
-  if (!updates || Object.keys(updates).length === 0) {
-    return res.status(400).json({ message: 'No data provided  to update' })
-  }
-
-  // 3. Allow only specific fields
-  const allowedFields = ['title', 'description'] // this is from the design (entities)
-
-  for (let key in updates) {
-    if (!allowedFields.includes(key)) {
-      return res.status(400).json({ message: `Invalid field: ${key}` })
+    // 1.check empty body
+    if (!updates || Object.keys(updates).length === 0) {
+      res.status(400).json({ message: 'No data provided to update' })
     }
-  }
-
-  // 4. apply updates
-  const updatedNote = { ...note, ...updates }
-  notes[index] = updatedNote
-
-  return res.status(200).json({
-    message: 'Note updated successfully',
-    note: updatedNote
-  })
+  } catch (error) {}
 })
 
 const PORT = 3000 || process.env.PORT
