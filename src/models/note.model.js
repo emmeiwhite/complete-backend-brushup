@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 
+// 1. Create Schema
 const noteSchema = new mongoose.Schema(
   {
     title: {
@@ -19,4 +20,5 @@ const noteSchema = new mongoose.Schema(
   }
 )
 
+// 2. Create Model
 export const Note = mongoose.model('Note', noteSchema)

@@ -1,6 +1,7 @@
 import express from 'express'
 import app from './src/app.js'
 import connectDB from './src/db/db.js'
+import { Note } from './src/models/note.model.js'
 
 import dotenv from 'dotenv'
 dotenv.config()
@@ -10,12 +11,18 @@ app.use(express.json())
 //connect DB
 connectDB()
 
-const notes = []
-
 // 1. Data from the FE needs to be stored, which is called creating resource
-app.post('/notes', (req, res) => {
-  notes.push(req.body)
-  res.status(201).json(req.body)
+app.post('/notes', async (req, res) => {
+  try {
+    const { title, description } = req.body
+    const newNote = await Note.create({ title, description })
+    res.status(201).json({
+      message: 'Note created successfully',
+      note: newNote
+    })
+  } catch (error) {
+    res.status(400).json({ message: error.message })
+  }
 })
 
 // 2. Get all notes. For this we use in REST API, GET method and same route
