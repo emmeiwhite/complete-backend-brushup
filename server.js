@@ -27,11 +27,12 @@ app.post('/notes', async (req, res) => {
 
 // 2. Get all notes. For this we use in REST API, GET method and same route
 app.get('/notes', async (req, res) => {
-  const notes = await Note.find()
+  // const notes = await Note.find() // Guaranteed that it returns an array
+  const notes = await Note.findOne({ title: 'test_title ' }) // Guaranteed that it returns an object or null
 
   res.status(200).json({
     message: 'notes fetched successfully',
-    notes
+    notes: notes
   })
 })
 
