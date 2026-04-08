@@ -45,18 +45,18 @@ app.delete('/notes/:id', async (req, res) => {
 
     // if note not found: Means ID was valid format but no data found → 404
     if (!deletedNote) {
-      res.status(404).json({
+      return res.status(404).json({
         message: 'Note not found'
       })
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: 'Note deleted successfully',
       note: deletedNote
     })
   } catch (error) {
     // Handles invalid MongoDB ID (wrong format) → 400
-    res.status(400).json({
+    return res.status(400).json({
       message: 'Invalid ID',
       error: error.message
     })
@@ -70,9 +70,21 @@ app.patch('/notes/:index', (req, res) => {
     const id = req?.params.id
     const updates = req.body
 
-    // 1.check empty body
+    // 1. check empty body
     if (!updates || Object.keys(updates).length === 0) {
-      res.status(400).json({ message: 'No data provided to update' })
+      return res.status(400).json({ message: 'No data provided to update' })
+    }
+
+    //2. allow only specific fields
+    const allowedFields = ['title', 'description']
+
+    for (let key of Object.keys(updates)) {
+      const isValid = allowedFields.includes(key)
+      if (!isValid) {
+        return res.status(400).json({
+          message: 'Invalid fields in update'
+        })
+      }
     }
   } catch (error) {}
 })
